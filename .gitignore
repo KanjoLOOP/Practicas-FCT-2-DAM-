@@ -1,0 +1,14 @@
+# Credenciales / secretos - NO subir nunca
+*.pem
+Server AWS/Wezgo/sudo git clone httpsgithub_pat_11BM.txt
+
+# Zip original (200MB, contenía vídeo de 177MB + application.properties con credenciales)
+# Sustituido por "Trato Cliente-Documentación/Proyecto Jira (repo).zip"
+Trato Cliente-Documentación/Proyecto Jira.zip
+
+# Artefacto duplicado generado durante la sincronización, mismo contenido que el zip limpio
+Trato Cliente-Documentación/ziHlAFNd
+
+# Basura de macOS/Windows
+.DS_Store
+Thumbs.db

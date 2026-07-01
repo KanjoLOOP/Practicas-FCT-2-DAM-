@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Triplo — Database Schema v1.0</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 11px;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  padding: 20px;
+}
+
+.no-print {
+  text-align: center;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn {
+  padding: 9px 22px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.85; }
+.btn-pdf { background: #1d4ed8; color: white; }
+.btn-img { background: #15803d; color: white; }
+
+.page {
+  background: white;
+  border-radius: 10px;
+  padding: 24px 24px 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+  color: #0f172a;
+  margin-bottom: 3px;
+  letter-spacing: -0.3px;
+}
+.subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 11px;
+  margin-bottom: 14px;
+}
+
+.legend {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-bottom: 18px;
+  padding: 8px 16px;
+  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: #475569;
+}
+.badge {
+  display: inline-block;
+  font-size: 8px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  min-width: 22px;
+  text-align: center;
+  font-family: 'Courier New', monospace;
+}
+.badge-pk { background: #fde68a; color: #92400e; border: 1px solid #f59e0b; }
+.badge-fk { background: #bfdbfe; color: #1e3a8a; border: 1px solid #60a5fa; }
+.badge-uk { background: #bbf7d0; color: #14532d; border: 1px solid #34d399; }
+.badge-vw { background: #e9d5ff; color: #6b21a8; border: 1px solid #a855f7; }
+
+/* Main grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+  align-items: start;
+}
+
+.col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Domain sections */
+.domain {
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid;
+}
+.domain-header {
+  padding: 6px 10px;
+  font-weight: 700;
+  font-size: 9.5px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: white;
+}
+.domain-content {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: white;
+}
+
+/* Domain color palette */
+.d-identity   { border-color: #7c3aed; }
+.d-identity   .domain-header { background: linear-gradient(135deg,#7c3aed,#6d28d9); }
+.d-billing    { border-color: #1d4ed8; }
+.d-billing    .domain-header { background: linear-gradient(135deg,#1d4ed8,#1e40af); }
+.d-groups     { border-color: #15803d; }
+.d-groups     .domain-header { background: linear-gradient(135deg,#15803d,#166534); }
+.d-comms      { border-color: #0f766e; }
+.d-comms      .domain-header { background: linear-gradient(135deg,#0f766e,#0d6b63); }
+.d-media      { border-color: #c2410c; }
+.d-media      .domain-header { background: linear-gradient(135deg,#c2410c,#b91c1c); }
+.d-geo        { border-color: #0369a1; }
+.d-geo        .domain-header { background: linear-gradient(135deg,#0369a1,#075985); }
+.d-agenda     { border-color: #b45309; }
+.d-agenda     .domain-header { background: linear-gradient(135deg,#b45309,#a16207); }
+.d-accounts   { border-color: #be123c; }
+.d-accounts   .domain-header { background: linear-gradient(135deg,#be123c,#9f1239); }
+.d-offers     { border-color: #be185d; }
+.d-offers     .domain-header { background: linear-gradient(135deg,#be185d,#9d174d); }
+.d-admin      { border-color: #475569; }
+.d-admin      .domain-header { background: linear-gradient(135deg,#475569,#334155); }
+
+/* Table cards */
+.table-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.table-name {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 5px 9px;
+  font-weight: 700;
+  font-size: 10.5px;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.2px;
+}
+.table-view .table-name {
+  background: #4c1d95;
+  font-style: italic;
+}
+.table-view .table-name::before {
+  content: "VIEW  ";
+  font-size: 8px;
+  background: #7c3aed;
+  color: white;
+  padding: 1px 4px;
+  border-radius: 2px;
+  margin-right: 5px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.columns { padding: 2px 0; }
+.col {
+  padding: 2px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  line-height: 1.65;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.col:nth-child(even) { background: #f8fafc; }
+
+.col .col-badge {
+  display: inline-block;
+  font-size: 7.5px;
+  font-weight: 700;
+  padding: 1px 3px;
+  border-radius: 2px;
+  min-width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.col.pk .col-badge { background: #fde68a; color: #92400e; border: 1px solid #f59e0b; }
+.col.fk .col-badge { background: #bfdbfe; color: #1e3a8a; border: 1px solid #93c5fd; }
+.col.uk .col-badge { background: #bbf7d0; color: #14532d; border: 1px solid #6ee7b7; }
+.col.plain .col-badge { visibility: hidden; }
+
+.col-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #1e293b;
+}
+.col.fk .col-name { color: #1e40af; }
+.col.pk .col-name { color: #92400e; font-weight: 600; }
+
+.col-ref {
+  font-size: 8px;
+  color: #94a3b8;
+  font-style: italic;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.col-type {
+  font-size: 8px;
+  color: #94a3b8;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 4px;
+}
+
+/* Bottom row for Trip Accounts */
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+/* Relationship lines section */
+.rel-section {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+}
+.rel-section h3 {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #475569;
+  margin-bottom: 8px;
+}
+.rel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 16px;
+}
+.rel-item {
+  font-size: 9px;
+  font-family: 'Courier New', monospace;
+  color: #334155;
+  line-height: 1.7;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rel-arrow { color: #94a3b8; }
+.rel-n { color: #1d4ed8; font-weight: 700; }
+.rel-1 { color: #15803d; font-weight: 700; }
+
+.footer-note {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 9px;
+  color: #94a3b8;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}
+
+/* PRINT STYLES */
+@media print {
+  body {
+    background: white;
+    padding: 0;
+    font-size: 8.5px;
+  }
+  .no-print { display: none !important; }
+  .page {
+    box-shadow: none;
+    border-radius: 0;
+    padding: 8mm 8mm 6mm;
+    max-width: 100%;
+  }
+  h1 { font-size: 15px; }
+  .main-grid { gap: 7px; }
+  .col-stack { gap: 7px; }
+  .col { font-size: 7.5px; padding: 1px 6px; }
+  .table-name { font-size: 9px; padding: 4px 7px; }
+  .domain-header { font-size: 8px; padding: 5px 8px; }
+  .accounts-grid { gap: 6px; }
+  .rel-item { font-size: 8px; }
+  @page {
+    size: A3 landscape;
+    margin: 8mm;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <button class="btn btn-pdf" onclick="window.print()">⬇&nbsp; Print / Save as PDF</button>
+  <button class="btn btn-img" id="imgBtn" onclick="downloadImage()">⬇&nbsp; Download as PNG</button>
+  <span style="font-size:11px;color:#64748b;">Recommended: Print → Save as PDF for best quality</span>
+</div>
+
+<div class="page" id="diagram">
+
+  <h1>Triplo — Database Schema</h1>
+  <div class="subtitle">PostgreSQL 16 + PostGIS &nbsp;·&nbsp; Supabase &nbsp;·&nbsp; v1.0 &nbsp;·&nbsp; March 2026 &nbsp;·&nbsp; 20 tables + 1 view</div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="badge badge-pk">PK</span> Primary key</div>
+    <div class="legend-item"><span class="badge badge-fk">FK</span> Foreign key</div>
+    <div class="legend-item"><span class="badge badge-uk">UK</span> Unique constraint</div>
+    <div class="legend-item"><span class="badge badge-vw">VW</span> View (derived)</div>
+    <div class="legend-item" style="color:#94a3b8;font-size:10px;">? = nullable &nbsp;|&nbsp; GEOM = GEOMETRY(PostGIS) &nbsp;|&nbsp; TSTZ = TIMESTAMPTZ</div>
+  </div>
+
+  <!-- ═══ MAIN 4-COLUMN GRID ═══ -->
+  <div class="main-grid">
+
+    <!-- ── COL 1: Identity + Groups ── -->
+    <div class="col-stack">
+
+      <div class="domain d-identity">
+        <div class="domain-header">🪪 Identity</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">profiles</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">display_name</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">avatar_url</span><span class="col-type">TEXT?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">phone</span><span class="col-type">TEXT?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">locale</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">is_active</span><span class="col-type">BOOL</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">suspended_at</span><span class="col-type">TSTZ?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">created_at</span><span class="col-type">TSTZ</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain d-groups">
+        <div class="domain-header">✈️ Groups &amp; Trip Lifecycle</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">groups</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">name</span><span class="col-type">TEXT</span></div>
+              <div class="col uk"><span class="col-badge">UK</span><span class="col-name">invite_code</span><span class="col-type">TEXT</span></div>
+              <div class="col uk"><span class="col-badge">UK</span><span class="col-name">invite_link_token</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">owner_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">destination</span><span class="col-type">TEXT?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">trip_start_date</span><span class="col-type">DATE?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">trip_end_date</span><span class="col-type">DATE?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">phase</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">is_active</span><span class="col-type">BOOL</span></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-name">group_members</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">role</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">status</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">joined_at</span><span class="col-type">TSTZ</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">left_at</span><span class="col-type">TSTZ?</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── COL 2: Billing + Offers + Admin ── -->
+    <div class="col-stack">
+
+      <div class="domain d-billing">
+        <div class="domain-header">💳 Subscriptions &amp; Billing</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">subscription_plans</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">SERIAL</span></div>
+              <div class="col uk"><span class="col-badge">UK</span><span class="col-name">name</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">price_eur_annual</span><span class="col-type">NUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">max_groups</span><span class="col-type">INT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">max_members_per_group</span><span class="col-type">INT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">max_storage_gb</span><span class="col-type">NUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">features</span><span class="col-type">JSONB</span></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-name">subscriptions</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">plan_id</span><span class="col-ref">→ sub_plans</span></div>
+              <div class="col uk"><span class="col-badge">UK</span><span class="col-name">stripe_subscription_id</span></div>
+              <div class="col uk"><span class="col-badge">UK</span><span class="col-name">revenuecat_id</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">platform</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">status</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">current_period_end</span><span class="col-type">TSTZ</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">cancelled_at</span><span class="col-type">TSTZ?</span></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-name">payment_events</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col uk"><span class="col-badge">UK</span><span class="col-name">stripe_event_id</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">event_type</span><span class="col-type">TEXT</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">subscription_id</span><span class="col-ref">→ subscriptions</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">payload</span><span class="col-type">JSONB</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">processed_at</span><span class="col-type">TSTZ?</span></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-name">invoices</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">subscription_id</span><span class="col-ref">→ subscriptions</span></div>
+              <div class="col uk"><span class="col-badge">UK</span><span class="col-name">stripe_invoice_id</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">amount_eur</span><span class="col-type">NUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">status</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">invoice_pdf_url</span><span class="col-type">TEXT?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">paid_at</span><span class="col-type">TSTZ?</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain d-offers">
+        <div class="domain-header">🎁 Offers</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">offers</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">title</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">discount_type</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">discount_value</span><span class="col-type">NUM</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">target_plan</span><span class="col-ref">→ sub_plans?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">valid_from</span><span class="col-type">TSTZ</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">valid_until</span><span class="col-type">TSTZ</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">is_active</span><span class="col-type">BOOL</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">created_by</span><span class="col-ref">→ profiles</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain d-admin">
+        <div class="domain-header">🛡️ Administration &amp; Moderation</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">content_reports</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">reporter_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">media_id</span><span class="col-ref">→ media?</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">message_id</span><span class="col-ref">→ messages?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">reason</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">status</span><span class="col-type">ENUM</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">resolved_by</span><span class="col-ref">→ profiles?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">resolved_at</span><span class="col-type">TSTZ?</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── COL 3: Communication + Media + Agenda ── -->
+    <div class="col-stack">
+
+      <div class="domain d-comms">
+        <div class="domain-header">💬 Communication</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">messages</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">sender_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">content</span><span class="col-type">TEXT?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">message_type</span><span class="col-type">ENUM</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">media_id</span><span class="col-ref">→ media?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">is_deleted</span><span class="col-type">BOOL</span></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-name">message_reads</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">message_id</span><span class="col-ref">→ messages</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">read_at</span><span class="col-type">TSTZ</span></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-name">push_tokens</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">token</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">platform</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">is_active</span><span class="col-type">BOOL</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain d-media">
+        <div class="domain-header">📷 Multimedia</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">media</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">uploader_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col uk"><span class="col-badge">UK</span><span class="col-name">s3_key</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">cloudfront_url</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">media_type</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">size_bytes</span><span class="col-type">BIGINT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">location_point</span><span class="col-type">GEOM?</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="domain d-agenda">
+        <div class="domain-header">📅 Trip Agenda</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">trip_events</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">created_by</span><span class="col-ref">→ profiles</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">title</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">event_type</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">location_point</span><span class="col-type">GEOM?</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">poi_id</span><span class="col-ref">→ points_of_interest?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">starts_at</span><span class="col-type">TSTZ</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">ends_at</span><span class="col-type">TSTZ?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">is_confirmed</span><span class="col-type">BOOL</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── COL 4: Maps & Geo ── -->
+    <div class="col-stack">
+
+      <div class="domain d-geo">
+        <div class="domain-header">🗺️ Maps &amp; Geolocation (PostGIS)</div>
+        <div class="domain-content">
+          <div class="table-card">
+            <div class="table-name">location_snapshots</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">latitude</span><span class="col-type">NUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">longitude</span><span class="col-type">NUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">accuracy_meters</span><span class="col-type">NUM?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">point</span><span class="col-type">GEOM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">recorded_at</span><span class="col-type">TSTZ</span></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-name">routes</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+              <div class="col fk"><span class="col-badge">FK</span><span class="col-name">created_by</span><span class="col-ref">→ profiles</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">name</span><span class="col-type">TEXT?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">route_type</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">geometry</span><span class="col-type">GEOM?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">distance_meters</span><span class="col-type">NUM?</span></div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-name">points_of_interest</div>
+            <div class="columns">
+              <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">name</span><span class="col-type">TEXT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">category</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">location_point</span><span class="col-type">GEOM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">zone_geometry</span><span class="col-type">GEOM?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">source</span><span class="col-type">ENUM</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">is_verified</span><span class="col-type">BOOL</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">is_sponsored</span><span class="col-type">BOOL</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">sponsor_priority</span><span class="col-type">INT</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">sponsored_from</span><span class="col-type">TSTZ?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">sponsored_until</span><span class="col-type">TSTZ?</span></div>
+              <div class="col plain"><span class="col-badge">  </span><span class="col-name">raw_data</span><span class="col-type">JSONB?</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- end main-grid -->
+
+  <!-- ═══ BOTTOM ROW: Trip Accounts ═══ -->
+  <div class="domain d-accounts">
+    <div class="domain-header">💰 Trip Accounts</div>
+    <div class="domain-content">
+      <div class="accounts-grid">
+
+        <div class="table-card">
+          <div class="table-name">trip_expenses</div>
+          <div class="columns">
+            <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">paid_by</span><span class="col-ref">→ profiles</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">amount</span><span class="col-type">NUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">currency</span><span class="col-type">TEXT</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">description</span><span class="col-type">TEXT</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">category</span><span class="col-type">ENUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">expense_date</span><span class="col-type">DATE</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">receipt_media_id</span><span class="col-ref">→ media?</span></div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-name">expense_splits</div>
+          <div class="columns">
+            <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">expense_id</span><span class="col-ref">→ trip_expenses</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">amount_owed</span><span class="col-type">NUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">created_at</span><span class="col-type">TSTZ</span></div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-name">trip_contributions</div>
+          <div class="columns">
+            <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">user_id</span><span class="col-ref">→ profiles</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">amount</span><span class="col-type">NUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">contribution_date</span><span class="col-type">DATE</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">proof_media_id</span><span class="col-ref">→ media?</span></div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-name">expense_settlements</div>
+          <div class="columns">
+            <div class="col pk"><span class="col-badge">PK</span><span class="col-name">id</span><span class="col-type">UUID</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">group_id</span><span class="col-ref">→ groups</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">from_user_id</span><span class="col-ref">→ profiles</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">to_user_id</span><span class="col-ref">→ profiles</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">amount</span><span class="col-type">NUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">status</span><span class="col-type">ENUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">settled_at</span><span class="col-type">TSTZ?</span></div>
+            <div class="col fk"><span class="col-badge">FK</span><span class="col-name">proof_media_id</span><span class="col-ref">→ media?</span></div>
+          </div>
+        </div>
+
+        <div class="table-card table-view">
+          <div class="table-name">v_group_balances</div>
+          <div class="columns">
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">group_id</span><span class="col-type">UUID</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">user_id</span><span class="col-type">UUID</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">total_contributed</span><span class="col-type">NUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">total_paid</span><span class="col-type">NUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name">total_owed</span><span class="col-type">NUM</span></div>
+            <div class="col plain"><span class="col-badge">  </span><span class="col-name" style="color:#7c3aed;font-weight:700">balance</span><span class="col-type">NUM</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RELATIONSHIPS SUMMARY ═══ -->
+  <div class="rel-section">
+    <h3>Main foreign key relationships</h3>
+    <div class="rel-grid">
+      <div class="rel-item"><span class="rel-n">N</span> group_members <span class="rel-arrow">→</span> <span class="rel-1">1</span> groups</div>
+      <div class="rel-item"><span class="rel-n">N</span> group_members <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles</div>
+      <div class="rel-item"><span class="rel-n">N</span> messages <span class="rel-arrow">→</span> <span class="rel-1">1</span> groups</div>
+      <div class="rel-item"><span class="rel-n">N</span> messages <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles (sender)</div>
+      <div class="rel-item"><span class="rel-n">N</span> message_reads <span class="rel-arrow">→</span> <span class="rel-1">1</span> messages</div>
+      <div class="rel-item"><span class="rel-n">N</span> message_reads <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles</div>
+      <div class="rel-item"><span class="rel-n">N</span> media <span class="rel-arrow">→</span> <span class="rel-1">1</span> groups</div>
+      <div class="rel-item"><span class="rel-n">N</span> media <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles (uploader)</div>
+      <div class="rel-item"><span class="rel-n">N</span> location_snapshots <span class="rel-arrow">→</span> <span class="rel-1">1</span> groups</div>
+      <div class="rel-item"><span class="rel-n">N</span> location_snapshots <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles</div>
+      <div class="rel-item"><span class="rel-n">N</span> routes <span class="rel-arrow">→</span> <span class="rel-1">1</span> groups</div>
+      <div class="rel-item"><span class="rel-n">N</span> trip_events <span class="rel-arrow">→</span> <span class="rel-1">1</span> groups</div>
+      <div class="rel-item"><span class="rel-n">N</span> trip_events <span class="rel-arrow">→</span> <span class="rel-1">1</span> points_of_interest (opt)</div>
+      <div class="rel-item"><span class="rel-n">N</span> trip_expenses <span class="rel-arrow">→</span> <span class="rel-1">1</span> groups</div>
+      <div class="rel-item"><span class="rel-n">N</span> trip_expenses <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles (paid_by)</div>
+      <div class="rel-item"><span class="rel-n">N</span> expense_splits <span class="rel-arrow">→</span> <span class="rel-1">1</span> trip_expenses</div>
+      <div class="rel-item"><span class="rel-n">N</span> expense_splits <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles</div>
+      <div class="rel-item"><span class="rel-n">N</span> trip_contributions <span class="rel-arrow">→</span> <span class="rel-1">1</span> groups</div>
+      <div class="rel-item"><span class="rel-n">N</span> expense_settlements <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles (from)</div>
+      <div class="rel-item"><span class="rel-n">N</span> expense_settlements <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles (to)</div>
+      <div class="rel-item"><span class="rel-n">N</span> subscriptions <span class="rel-arrow">→</span> <span class="rel-1">1</span> subscription_plans</div>
+      <div class="rel-item"><span class="rel-n">N</span> subscriptions <span class="rel-arrow">→</span> <span class="rel-1">1</span> profiles</div>
+      <div class="rel-item"><span class="rel-n">N</span> payment_events <span class="rel-arrow">→</span> <span class="rel-1">1</span> subscriptions</div>
+      <div class="rel-item"><span class="rel-n">N</span> invoices <span class="rel-arrow">→</span> <span class="rel-1">1</span> subscriptions</div>
+      <div class="rel-item"><span class="rel-n">N</span> content_reports <span class="rel-arrow">→</span> <span class="rel-1">1</span> media XOR messages</div>
+      <div class="rel-item"><span class="rel-n">N</span> offers <span class="rel-arrow">→</span> <span class="rel-1">1</span> subscription_plans (opt)</div>
+      <div class="rel-item"><span class="rel-n">N</span> messages <span class="rel-arrow">→</span> <span class="rel-1">1</span> media (opt, images)</div>
+      <div class="rel-item"><span class="rel-n">*</span> receipt / proof <span class="rel-arrow">→</span> <span class="rel-1">1</span> media (expenses &amp; contribs)</div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Triplo Mobile S.L. · v1.0 · March 2026 &nbsp;|&nbsp;
+    Domains: Identity · Subscriptions &amp; Billing · Groups · Communication · Multimedia · Maps &amp; Geo · Trip Agenda · Trip Accounts · Offers · Admin
+    &nbsp;|&nbsp; 20 tables · 1 view · 3 utility functions
+  </div>
+
+</div><!-- end .page -->
+
+<!-- ═══════════════════════════════════════════════
+     REQUIREMENTS PAGE
+════════════════════════════════════════════════ -->
+<style>
+.page-break { height: 32px; }
+
+.req-page {
+  background: white;
+  border-radius: 10px;
+  padding: 24px 24px 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.req-page h2 {
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  color: #0f172a;
+  margin-bottom: 3px;
+  letter-spacing: -0.3px;
+}
+.req-page .subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 11px;
+  margin-bottom: 18px;
+}
+
+.req-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.req-section {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.req-section-header {
+  padding: 8px 12px;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: white;
+}
+
+.rh-dashboard { background: linear-gradient(135deg,#0f172a,#1e293b); }
+.rh-frontend  { background: linear-gradient(135deg,#0369a1,#075985); }
+
+.req-group {
+  border-top: 1px solid #e2e8f0;
+}
+.req-group:first-child { border-top: none; }
+
+.req-group-title {
+  padding: 6px 10px 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: #f8fafc;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.req-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5px;
+}
+
+.req-table tr:nth-child(even) td { background: #f8fafc; }
+
+.req-table td {
+  padding: 4px 8px;
+  vertical-align: top;
+  border-bottom: 1px solid #f1f5f9;
+  line-height: 1.5;
+}
+
+.req-table tr:last-child td { border-bottom: none; }
+
+.req-table td:first-child {
+  width: 48%;
+  color: #1e293b;
+}
+
+.req-table td:last-child {
+  width: 52%;
+}
+
+/* Table name pills */
+.tpill {
+  display: inline-block;
+  font-family: 'Courier New', monospace;
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin: 1px 1px 1px 0;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.tp-identity  { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+.tp-billing   { background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; }
+.tp-groups    { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+.tp-comms     { background: #ccfbf1; color: #134e4a; border: 1px solid #5eead4; }
+.tp-media     { background: #ffedd5; color: #9a3412; border: 1px solid #fb923c; }
+.tp-geo       { background: #e0f2fe; color: #0c4a6e; border: 1px solid #7dd3fc; }
+.tp-agenda    { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+.tp-accounts  { background: #ffe4e6; color: #9f1239; border: 1px solid #fca5a5; }
+.tp-offers    { background: #fce7f3; color: #831843; border: 1px solid #f9a8d4; }
+.tp-admin     { background: #f1f5f9; color: #334155; border: 1px solid #94a3b8; }
+.tp-auth      { background: #f5f3ff; color: #4c1d95; border: 1px solid #a78bfa; }
+
+.req-footer {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 9px;
+  color: #94a3b8;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 10px;
+}
+
+@media print {
+  .page-break { display: block; page-break-before: always; height: 0; }
+  .req-page {
+    box-shadow: none;
+    border-radius: 0;
+    padding: 8mm 8mm 6mm;
+    max-width: 100%;
+  }
+  .req-page h2 { font-size: 14px; }
+  .req-table { font-size: 8px; }
+  .req-table td { padding: 3px 6px; }
+  .tpill { font-size: 7px; padding: 1px 3px; }
+  .req-group-title { font-size: 8.5px; }
+  @page { size: A3 landscape; margin: 8mm; }
+}
+</style>
+
+<div class="page-break"></div>
+
+<div class="req-page">
+
+  <h2>Requirements Coverage</h2>
+  <div class="subtitle">Each requirement mapped to the tables that store and support its data &nbsp;·&nbsp; Dashboard &amp; Web Frontend</div>
+
+  <div class="req-cols">
+
+    <!-- ══════ DASHBOARD ══════ -->
+    <div class="req-section">
+      <div class="req-section-header rh-dashboard">⚙️ Dashboard — Admin Panel</div>
+
+      <!-- User management -->
+      <div class="req-group">
+        <div class="req-group-title">👤 User management</div>
+        <table class="req-table">
+          <tr>
+            <td>List users with search, filters &amp; pagination</td>
+            <td><span class="tpill tp-identity">profiles</span></td>
+          </tr>
+          <tr>
+            <td>View detail: profile, registration date, last login</td>
+            <td><span class="tpill tp-identity">profiles</span> <span class="tpill tp-auth">auth.users</span></td>
+          </tr>
+          <tr>
+            <td>View active subscription &amp; plan</td>
+            <td><span class="tpill tp-billing">subscriptions</span> <span class="tpill tp-billing">subscription_plans</span></td>
+          </tr>
+          <tr>
+            <td>View groups the user belongs to</td>
+            <td><span class="tpill tp-groups">group_members</span> <span class="tpill tp-groups">groups</span></td>
+          </tr>
+          <tr>
+            <td>View payment history &amp; invoices</td>
+            <td><span class="tpill tp-billing">payment_events</span> <span class="tpill tp-billing">invoices</span></td>
+          </tr>
+          <tr>
+            <td>Suspend / reactivate an account</td>
+            <td><span class="tpill tp-identity">profiles</span> <small style="color:#94a3b8">.is_active</small></td>
+          </tr>
+          <tr>
+            <td>View &amp; manage push tokens</td>
+            <td><span class="tpill tp-comms">push_tokens</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Group & trip management -->
+      <div class="req-group">
+        <div class="req-group-title">✈️ Group &amp; trip management</div>
+        <table class="req-table">
+          <tr>
+            <td>List all groups with filters (stage, dates)</td>
+            <td><span class="tpill tp-groups">groups</span></td>
+          </tr>
+          <tr>
+            <td>View members, roles &amp; status</td>
+            <td><span class="tpill tp-groups">group_members</span> <span class="tpill tp-identity">profiles</span></td>
+          </tr>
+          <tr>
+            <td>Manually change group stage (support tool)</td>
+            <td><span class="tpill tp-groups">groups</span> <small style="color:#94a3b8">.phase</small></td>
+          </tr>
+          <tr>
+            <td>View trip event agenda</td>
+            <td><span class="tpill tp-agenda">trip_events</span></td>
+          </tr>
+          <tr>
+            <td>View expense history &amp; group balance</td>
+            <td><span class="tpill tp-accounts">trip_expenses</span> <span class="tpill tp-accounts">trip_contributions</span> <span class="tpill tp-accounts">v_group_balances</span></td>
+          </tr>
+          <tr>
+            <td>View multimedia gallery of a group</td>
+            <td><span class="tpill tp-media">media</span></td>
+          </tr>
+          <tr>
+            <td>View messages (moderation)</td>
+            <td><span class="tpill tp-comms">messages</span></td>
+          </tr>
+          <tr>
+            <td>Delete message or media (moderation)</td>
+            <td><span class="tpill tp-comms">messages</span> <small style="color:#94a3b8">.is_deleted</small> <span class="tpill tp-media">media</span></td>
+          </tr>
+          <tr>
+            <td>Deactivate a group</td>
+            <td><span class="tpill tp-groups">groups</span> <small style="color:#94a3b8">.is_active</small></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Subscriptions & billing -->
+      <div class="req-group">
+        <div class="req-group-title">💳 Subscriptions &amp; billing</div>
+        <table class="req-table">
+          <tr>
+            <td>List subscriptions by status / platform / plan</td>
+            <td><span class="tpill tp-billing">subscriptions</span> <span class="tpill tp-billing">subscription_plans</span></td>
+          </tr>
+          <tr>
+            <td>View individual invoices with PDF</td>
+            <td><span class="tpill tp-billing">invoices</span></td>
+          </tr>
+          <tr>
+            <td>Cancel a subscription</td>
+            <td><span class="tpill tp-billing">subscriptions</span> <small style="color:#94a3b8">.status / .cancelled_at</small></td>
+          </tr>
+          <tr>
+            <td>Stripe webhook log (idempotency &amp; audit)</td>
+            <td><span class="tpill tp-billing">payment_events</span></td>
+          </tr>
+          <tr>
+            <td>Revenue statistics by period &amp; plan</td>
+            <td><span class="tpill tp-billing">invoices</span> <span class="tpill tp-billing">subscriptions</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Offers -->
+      <div class="req-group">
+        <div class="req-group-title">🎁 Offers management</div>
+        <table class="req-table">
+          <tr>
+            <td>Create offer (image, dates, discount)</td>
+            <td><span class="tpill tp-offers">offers</span></td>
+          </tr>
+          <tr>
+            <td>Edit offer (dates, discount value)</td>
+            <td><span class="tpill tp-offers">offers</span></td>
+          </tr>
+          <tr>
+            <td>Activate / deactivate offer</td>
+            <td><span class="tpill tp-offers">offers</span> <small style="color:#94a3b8">.is_active</small></td>
+          </tr>
+          <tr>
+            <td>Segment offer by plan</td>
+            <td><span class="tpill tp-offers">offers</span> <small style="color:#94a3b8">.target_plan</small> <span class="tpill tp-billing">subscription_plans</span></td>
+          </tr>
+          <tr>
+            <td>List active / upcoming / expired offers</td>
+            <td><span class="tpill tp-offers">offers</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- POI management -->
+      <div class="req-group">
+        <div class="req-group-title">📍 Points of interest (POI)</div>
+        <table class="req-table">
+          <tr>
+            <td>List POIs with filters (category, source, verified)</td>
+            <td><span class="tpill tp-geo">points_of_interest</span></td>
+          </tr>
+          <tr>
+            <td>Edit any field on an AI-loaded POI</td>
+            <td><span class="tpill tp-geo">points_of_interest</span></td>
+          </tr>
+          <tr>
+            <td>Create POI manually (marketing agreement)</td>
+            <td><span class="tpill tp-geo">points_of_interest</span> <small style="color:#94a3b8">source='manual'</small></td>
+          </tr>
+          <tr>
+            <td>Mark POI as verified after human review</td>
+            <td><span class="tpill tp-geo">points_of_interest</span> <small style="color:#94a3b8">.is_verified</small></td>
+          </tr>
+          <tr>
+            <td>Manage sponsorship: priority, dates, sponsor name</td>
+            <td><span class="tpill tp-geo">points_of_interest</span> <small style="color:#94a3b8">.is_sponsored .sponsor_priority .sponsored_from/until</small></td>
+          </tr>
+          <tr>
+            <td>Activate / deactivate a POI</td>
+            <td><span class="tpill tp-geo">points_of_interest</span> <small style="color:#94a3b8">.is_active</small></td>
+          </tr>
+          <tr>
+            <td>View original AI response (raw_data)</td>
+            <td><span class="tpill tp-geo">points_of_interest</span> <small style="color:#94a3b8">.raw_data JSONB</small></td>
+          </tr>
+          <tr>
+            <td>Manage danger zones (polygons)</td>
+            <td><span class="tpill tp-geo">points_of_interest</span> <small style="color:#94a3b8">.zone_geometry</small></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Statistics -->
+      <div class="req-group">
+        <div class="req-group-title">📊 General statistics</div>
+        <table class="req-table">
+          <tr>
+            <td>Total registered &amp; active users</td>
+            <td><span class="tpill tp-identity">profiles</span></td>
+          </tr>
+          <tr>
+            <td>Total active groups by stage</td>
+            <td><span class="tpill tp-groups">groups</span></td>
+          </tr>
+          <tr>
+            <td>Messages sent by period</td>
+            <td><span class="tpill tp-comms">messages</span></td>
+          </tr>
+          <tr>
+            <td>Photos uploaded &amp; storage consumed (GB)</td>
+            <td><span class="tpill tp-media">media</span> <small style="color:#94a3b8">.size_bytes</small></td>
+          </tr>
+          <tr>
+            <td>Revenue by period &amp; plan</td>
+            <td><span class="tpill tp-billing">invoices</span></td>
+          </tr>
+          <tr>
+            <td>User distribution by subscription plan</td>
+            <td><span class="tpill tp-billing">subscriptions</span> <span class="tpill tp-billing">subscription_plans</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Moderation -->
+      <div class="req-group">
+        <div class="req-group-title">🛡️ Content moderation</div>
+        <table class="req-table">
+          <tr>
+            <td>View pending reports with context</td>
+            <td><span class="tpill tp-admin">content_reports</span></td>
+          </tr>
+          <tr>
+            <td>Mark report as resolved or dismissed</td>
+            <td><span class="tpill tp-admin">content_reports</span> <small style="color:#94a3b8">.status</small></td>
+          </tr>
+          <tr>
+            <td>Record which admin resolved it &amp; when</td>
+            <td><span class="tpill tp-admin">content_reports</span> <small style="color:#94a3b8">.resolved_by .resolved_at</small></td>
+          </tr>
+        </table>
+      </div>
+
+    </div><!-- end dashboard -->
+
+
+    <!-- ══════ WEB FRONTEND ══════ -->
+    <div class="req-section">
+      <div class="req-section-header rh-frontend">🌐 Web Frontend</div>
+
+      <!-- Auth -->
+      <div class="req-group">
+        <div class="req-group-title">🔐 Authentication &amp; registration</div>
+        <table class="req-table">
+          <tr>
+            <td>Login with Google / Apple</td>
+            <td><span class="tpill tp-auth">auth.users</span> <small style="color:#94a3b8">(Supabase Auth)</small></td>
+          </tr>
+          <tr>
+            <td>Register with email + SMS OTP verification</td>
+            <td><span class="tpill tp-auth">auth.users</span> <small style="color:#94a3b8">+ Twilio external</small></td>
+          </tr>
+          <tr>
+            <td>Password recovery (magic link)</td>
+            <td><span class="tpill tp-auth">auth.users</span> <small style="color:#94a3b8">(Supabase Auth)</small></td>
+          </tr>
+          <tr>
+            <td>Persistent session with JWT + refresh token</td>
+            <td><span class="tpill tp-auth">auth.users</span> <small style="color:#94a3b8">(Supabase Auth)</small></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Profile -->
+      <div class="req-group">
+        <div class="req-group-title">👤 User profile</div>
+        <table class="req-table">
+          <tr>
+            <td>View &amp; edit name and avatar</td>
+            <td><span class="tpill tp-identity">profiles</span></td>
+          </tr>
+          <tr>
+            <td>Change interface language</td>
+            <td><span class="tpill tp-identity">profiles</span> <small style="color:#94a3b8">.locale</small></td>
+          </tr>
+          <tr>
+            <td>View &amp; edit phone number</td>
+            <td><span class="tpill tp-identity">profiles</span> <small style="color:#94a3b8">.phone</small></td>
+          </tr>
+          <tr>
+            <td>View active subscription</td>
+            <td><span class="tpill tp-billing">subscriptions</span> <span class="tpill tp-billing">subscription_plans</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Subscriptions & payments -->
+      <div class="req-group">
+        <div class="req-group-title">💳 Subscriptions &amp; payments</div>
+        <table class="req-table">
+          <tr>
+            <td>View plans with prices &amp; features</td>
+            <td><span class="tpill tp-billing">subscription_plans</span></td>
+          </tr>
+          <tr>
+            <td>Start Stripe checkout (web / Android)</td>
+            <td><span class="tpill tp-billing">subscriptions</span> <small style="color:#94a3b8">(result stored)</small></td>
+          </tr>
+          <tr>
+            <td>Upgrade or downgrade plan</td>
+            <td><span class="tpill tp-billing">subscriptions</span></td>
+          </tr>
+          <tr>
+            <td>Cancel subscription</td>
+            <td><span class="tpill tp-billing">subscriptions</span> <small style="color:#94a3b8">.cancelled_at</small></td>
+          </tr>
+          <tr>
+            <td>View invoice history with PDF links</td>
+            <td><span class="tpill tp-billing">invoices</span></td>
+          </tr>
+          <tr>
+            <td>View active applicable offers</td>
+            <td><span class="tpill tp-offers">offers</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Groups & trips -->
+      <div class="req-group">
+        <div class="req-group-title">✈️ Groups &amp; trips</div>
+        <table class="req-table">
+          <tr>
+            <td>View list of user's groups &amp; current stage</td>
+            <td><span class="tpill tp-groups">groups</span> <span class="tpill tp-groups">group_members</span></td>
+          </tr>
+          <tr>
+            <td>Join group by link (/invite/:token)</td>
+            <td><span class="tpill tp-groups">groups</span> <small style="color:#94a3b8">.invite_link_token</small></td>
+          </tr>
+          <tr>
+            <td>Join group by alphanumeric code</td>
+            <td><span class="tpill tp-groups">groups</span> <small style="color:#94a3b8">.invite_code</small></td>
+          </tr>
+          <tr>
+            <td>View current stage &amp; available modules</td>
+            <td><span class="tpill tp-groups">groups</span> <small style="color:#94a3b8">.phase</small></td>
+          </tr>
+          <tr>
+            <td>View members &amp; roles</td>
+            <td><span class="tpill tp-groups">group_members</span> <span class="tpill tp-identity">profiles</span></td>
+          </tr>
+          <tr>
+            <td>View &amp; create agenda events</td>
+            <td><span class="tpill tp-agenda">trip_events</span></td>
+          </tr>
+          <tr>
+            <td>View agenda in calendar &amp; map</td>
+            <td><span class="tpill tp-agenda">trip_events</span> <small style="color:#94a3b8">.location_point</small></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Chat & wall -->
+      <div class="req-group">
+        <div class="req-group-title">💬 Chat &amp; wall <small style="font-weight:400;text-transform:none">(active + closed stages)</small></div>
+        <table class="req-table">
+          <tr>
+            <td>Real-time group messaging (WebSocket)</td>
+            <td><span class="tpill tp-comms">messages</span></td>
+          </tr>
+          <tr>
+            <td>Typing indicators &amp; read receipts</td>
+            <td><span class="tpill tp-comms">message_reads</span></td>
+          </tr>
+          <tr>
+            <td>View paginated message history</td>
+            <td><span class="tpill tp-comms">messages</span></td>
+          </tr>
+          <tr>
+            <td>Receive push notifications</td>
+            <td><span class="tpill tp-comms">push_tokens</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Gallery & map -->
+      <div class="req-group">
+        <div class="req-group-title">🗺️ Gallery &amp; map <small style="font-weight:400;text-transform:none">(active + closed stages)</small></div>
+        <table class="req-table">
+          <tr>
+            <td>View group photo gallery</td>
+            <td><span class="tpill tp-media">media</span></td>
+          </tr>
+          <tr>
+            <td>View photo at its exact map location</td>
+            <td><span class="tpill tp-media">media</span> <small style="color:#94a3b8">.location_point</small></td>
+          </tr>
+          <tr>
+            <td>View member positions in real time</td>
+            <td><span class="tpill tp-geo">location_snapshots</span></td>
+          </tr>
+          <tr>
+            <td>View completed &amp; planned routes</td>
+            <td><span class="tpill tp-geo">routes</span></td>
+          </tr>
+          <tr>
+            <td>View POIs &amp; zones on map</td>
+            <td><span class="tpill tp-geo">points_of_interest</span></td>
+          </tr>
+          <tr>
+            <td>View agenda events on map</td>
+            <td><span class="tpill tp-agenda">trip_events</span> <small style="color:#94a3b8">.location_point</small></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Trip accounts -->
+      <div class="req-group">
+        <div class="req-group-title">💰 Trip accounts <small style="font-weight:400;text-transform:none">(all stages)</small></div>
+        <table class="req-table">
+          <tr>
+            <td>View expense list with detail</td>
+            <td><span class="tpill tp-accounts">trip_expenses</span> <span class="tpill tp-accounts">expense_splits</span></td>
+          </tr>
+          <tr>
+            <td>Record expense (paid by me, split among X)</td>
+            <td><span class="tpill tp-accounts">trip_expenses</span> <span class="tpill tp-accounts">expense_splits</span></td>
+          </tr>
+          <tr>
+            <td>Upload receipt / invoice as proof</td>
+            <td><span class="tpill tp-media">media</span> <small style="color:#94a3b8">→ trip_expenses.receipt_media_id</small></td>
+          </tr>
+          <tr>
+            <td>View contributions to group fund</td>
+            <td><span class="tpill tp-accounts">trip_contributions</span></td>
+          </tr>
+          <tr>
+            <td>Record new contribution with proof</td>
+            <td><span class="tpill tp-accounts">trip_contributions</span> <span class="tpill tp-media">media</span></td>
+          </tr>
+          <tr>
+            <td>View my individual balance</td>
+            <td><span class="tpill tp-accounts">v_group_balances</span></td>
+          </tr>
+          <tr>
+            <td>View balance of all group members</td>
+            <td><span class="tpill tp-accounts">v_group_balances</span></td>
+          </tr>
+          <tr>
+            <td>View final settlement summary (closed stage)</td>
+            <td><span class="tpill tp-accounts">expense_settlements</span></td>
+          </tr>
+          <tr>
+            <td>Mark a debt as settled between two members</td>
+            <td><span class="tpill tp-accounts">expense_settlements</span> <small style="color:#94a3b8">.status</small></td>
+          </tr>
+        </table>
+      </div>
+
+    </div><!-- end frontend -->
+
+  </div><!-- end req-cols -->
+
+  <div class="req-footer">
+    Triplo Mobile S.L. · v1.0 · March 2026 &nbsp;|&nbsp;
+    Dashboard: 7 functional areas · 40 requirements &nbsp;|&nbsp;
+    Web Frontend: 7 functional areas · 34 requirements &nbsp;|&nbsp;
+    Total: 74 requirements mapped to 20 tables + 1 view
+  </div>
+
+</div><!-- end req-page -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+async function downloadImage() {
+  const btn = document.getElementById('imgBtn');
+  btn.textContent = '⏳ Generating...';
+  btn.disabled = true;
+  const noprint = document.querySelector('.no-print');
+  noprint.style.display = 'none';
+  try {
+    const canvas = await html2canvas(document.getElementById('diagram'), {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false
+    });
+    const link = document.createElement('a');
+    link.download = 'triplo_database_schema.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } finally {
+    noprint.style.display = '';
+    btn.textContent = '⬇\u00a0 Download as PNG';
+    btn.disabled = false;
+  }
+}
+</script>
+
+</body>
+</html>
